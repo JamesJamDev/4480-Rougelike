@@ -1,0 +1,15 @@
+Tower of the Sealed God | Simple Tiled WFC | TileSet=proposed
+Configuration: embedded config/tiles.proposed.json
+Size=32x32; Entry=(0,0); Exit=(27,27); Hazards=False
+SafeRooms=False; EntryRadius=2; ExitRadius=1
+Seed=4480; MaxRetries=2; AttemptSeeds=[4480, 2654440249, 1013908722]
+Failure; Attempts=3; Retries=2; Contradictions=3; ElapsedMs=8.868
+Attempt seed=4480: Failure; Collapses=0; RemovedCandidates=19; ElapsedMs=6.330
+  Reason: Contradiction: boundary excludes every state at (0,0), including any fixed terminal.
+Attempt seed=2654440249: Failure; Collapses=0; RemovedCandidates=19; ElapsedMs=0.865
+  Reason: Contradiction: boundary excludes every state at (0,0), including any fixed terminal.
+Attempt seed=1013908722: Failure; Collapses=0; RemovedCandidates=19; ElapsedMs=0.953
+  Reason: Contradiction: boundary excludes every state at (0,0), including any fixed terminal.
+FinalAdjacencyCheck=NOT_RUN (no completed map); StateCounts=NOT_AVAILABLE
+Reason: Contradiction: boundary excludes every state at (0,0), including any fixed terminal.
+ProcessExitCode=1 (expected bounded generation failure)
