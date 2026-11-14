@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>12.0</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SealedGod.Viewer</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SealedGod.Wfc/SealedGod.Wfc.csproj" />
+    <Content Include="assets/*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../config/tiles.milestone2.v3.json" Link="config/tiles.milestone2.v3.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
