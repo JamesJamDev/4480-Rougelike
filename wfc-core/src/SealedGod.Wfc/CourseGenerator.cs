@@ -42,7 +42,6 @@ namespace SealedGod.Wfc.Generation
         }
     }
 
-    /// <summary>Identical raw candidates in both course modes. Connected is a separate, stricter gameplay condition.</summary>
     public sealed class CourseGenerator
     {
         private readonly WfcSolver solver;
@@ -75,7 +74,6 @@ namespace SealedGod.Wfc.Generation
                     if (requiresTopology) topology = CorridorAnalyzer.Analyze(raw.Map!, topologyModel!, settings.Entry, cancellationToken);
                     ms = assessmentTimer.Elapsed.TotalMilliseconds;
                 }
-                // Local measures validity for reporting but never uses it to reject a complete map.
                 bool requiresAllReachable = requiresTopology || mode == GenerationMode.FullyConnected;
                 bool extraConnectivity = !requiresAllReachable || (assessment != null && assessment.AllWalkableReachable);
                 bool usefulCorridors = mode != GenerationMode.Connected || (topology != null && topology.OnlyRoomConnections);

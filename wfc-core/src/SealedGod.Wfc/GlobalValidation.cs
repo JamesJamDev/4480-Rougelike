@@ -27,7 +27,6 @@ namespace SealedGod.Wfc.Validation
         }
     }
 
-    /// <summary>Read-only BFS assessment. This class cannot change tiles or call the WFC solver.</summary>
     public static class GlobalMapValidator
     {
         public static GlobalValidationResult Evaluate(DungeonMap map, AdjacencyRules rules, GridPoint entry, GridPoint exit)

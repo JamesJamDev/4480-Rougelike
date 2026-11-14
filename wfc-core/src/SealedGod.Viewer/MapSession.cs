@@ -7,7 +7,6 @@ using SealedGod.Wfc.Generation;
 
 namespace SealedGod.Viewer;
 
-// UI and exports consume the same immutable result. Neither can edit a logical cell.
 internal sealed class MapSession
 {
     public const string Profile = "milestone2-v3";

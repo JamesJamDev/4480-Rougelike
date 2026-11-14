@@ -5,7 +5,6 @@ using System.Threading;
 
 namespace SealedGod.Wfc.Analysis
 {
-    /// <summary>Read-only test for cells on a simple route between distinct room doors.</summary>
     internal static class CorridorRoutes
     {
         public static int CountNonConnecting(List<int> cells, List<(int Room, int Cell)> contacts,
@@ -25,14 +24,12 @@ namespace SealedGod.Wfc.Analysis
             }
             for (int i = 0; i < cells.Count; i++)
             {
-                // Split cells: all vertices except the source can be used by at most one arm.
                 Add(2 * i, 2 * i + 1);
                 foreach (int neighbor in neighbors(cells[i]))
                     if (indices.TryGetValue(neighbor, out int j)) Add(2 * i + 1, 2 * j);
             }
             foreach (var contact in contacts.Where(c => c.Room >= 0).Distinct())
                 Add(2 * indices[contact.Cell] + 1, roomNodes[contact.Room]);
-            // One unit per room forces the two arms to end at different rooms.
             foreach (int room in roomNodes.Values) Add(room, sink);
 
             int rejected = 0;
@@ -41,7 +38,6 @@ namespace SealedGod.Wfc.Analysis
                 cancellationToken.ThrowIfCancellationRequested();
                 foreach (var list in graph) foreach (var edge in list) edge.Capacity = edge.InitialCapacity;
                 int source = 2 * i + 1;
-                // Two residual augmentations can reroute the first arm when needed.
                 if (!Augment(graph, source, sink) || !Augment(graph, source, sink)) rejected++;
             }
             return rejected;

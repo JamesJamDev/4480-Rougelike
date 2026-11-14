@@ -17,7 +17,6 @@ namespace SealedGod.Wfc.Analysis
         internal DetectedRoom(List<GridPoint> cells)
         { footprint = new HashSet<GridPoint>(cells); X = cells.Min(p => p.X); Y = cells.Min(p => p.Y); Width = cells.Max(p => p.X) - X + 1; Height = cells.Max(p => p.Y) - Y + 1; Cells = cells.Count; }
     }
-    /// <summary>Identifies room footprints AFTER WFC. No planning, acceptance filter or map edits.</summary>
     public static class RoomAnalyzer
     {
         public static IReadOnlyList<DetectedRoom> Find(DungeonMap map, TileSetModel model)

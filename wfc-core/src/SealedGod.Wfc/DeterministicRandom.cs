@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace SealedGod.Wfc
 {
-    /// <summary>SplitMix64 with fixed integer operations; no System.Random/runtime-dependent stream.</summary>
     public sealed class DeterministicRandom
     {
         private ulong state;
@@ -54,7 +53,6 @@ namespace SealedGod.Wfc
                 cumulative += registry[candidate].Weight;
                 if (sample < cumulative) return candidate;
             }
-            // Floating-point rounding may put sample exactly on the total; remain inside the domain.
             return candidates[candidates.Count - 1];
         }
     }

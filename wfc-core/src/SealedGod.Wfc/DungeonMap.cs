@@ -5,7 +5,6 @@ using System.Text;
 
 namespace SealedGod.Wfc
 {
-    /// <summary>Immutable completed candidate; failed attempts never expose a partially generated map.</summary>
     public sealed class DungeonMap
     {
         private readonly int[] tiles;
@@ -52,7 +51,6 @@ namespace SealedGod.Wfc
         internal LocalValidationResult(List<string> errors) { Errors = Array.AsReadOnly(errors.ToArray()); }
     }
 
-    /// <summary>Local constraints only. No connectivity, reachability, path-length or game-level acceptance criteria.</summary>
     public static class LocalMapValidator
     {
         public static LocalValidationResult Validate(DungeonMap map, AdjacencyRules rules, DungeonSettings? settings = null)

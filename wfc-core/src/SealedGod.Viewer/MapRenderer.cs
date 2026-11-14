@@ -32,7 +32,6 @@ internal sealed class MapRenderer : IDisposable
     {
         string kind = corridor ? "wall" : tile.VisualCategory == "Lava" ? "lava" : tile.VisualCategory == "Void" ? "void" : tile.Walkable ? "floor" : "wall";
         var choices = variants[kind];
-        // Coordinate-based decorative variation never consumes the WFC random stream.
         for (int sy = 0; sy < 3; sy++) for (int sx = 0; sx < 3; sx++)
         {
             Point crop = choices[((x * 3 + sx) * 3 + (y * 3 + sy) * 5) % choices.Length];
@@ -44,8 +43,6 @@ internal sealed class MapRenderer : IDisposable
 
     private void DrawCorridor(Graphics g, TileDefinition tile, int x, int y, int px, int py)
     {
-        // The authored wooden corridor occupies atlas columns 8..11. Gray tiles are WALLS.
-        // Render wood over the wall backing, extending only through logical openings.
         int left = tile.IsOpen(Direction.West) ? 0 : 7, top = tile.IsOpen(Direction.North) ? 0 : 7;
         int right = tile.IsOpen(Direction.East) ? 48 : 41, bottom = tile.IsOpen(Direction.South) ? 48 : 41;
         var saved = g.Save(); g.SetClip(new Rectangle(px + left, py + top, right - left, bottom - top));
@@ -56,7 +53,6 @@ internal sealed class MapRenderer : IDisposable
             g.DrawImage(sheet, new Rectangle(px + sx * 16, py + sy * 16, 16, 16), crop.X * 16, crop.Y * 16, 16, 16, GraphicsUnit.Pixel);
         }
         g.Restore(saved);
-        // Reuse the dark wood boundary pixels from the authored corridor edge sprites.
         if (!tile.IsOpen(Direction.North)) Border(new Rectangle(px + left, py + top, right - left, 1), true);
         if (!tile.IsOpen(Direction.South)) Border(new Rectangle(px + left, py + bottom - 1, right - left, 1), true);
         if (!tile.IsOpen(Direction.West)) Border(new Rectangle(px + left, py + top, 1, bottom - top), false);
@@ -79,7 +75,6 @@ internal sealed class MapRenderer : IDisposable
         g.PixelOffsetMode = PixelOffsetMode.Half;
         for (int y = 0; y < map.Height; y++) for (int x = 0; x < map.Width; x++)
             DrawCell(g, map[x, y], session.Model.Module(map.GetTileIndex(x, y)) == "corridor", x, y, x * CellPixels, y * CellPixels);
-        // Subtle shadows on floor edges only; no room or corridor geometry is added here.
         using var shade = new SolidBrush(Color.FromArgb(70, 0, 0, 0));
         for (int y = 0; y < map.Height; y++) for (int x = 0; x < map.Width; x++)
         {

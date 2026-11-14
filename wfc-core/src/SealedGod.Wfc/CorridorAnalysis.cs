@@ -46,7 +46,6 @@ namespace SealedGod.Wfc.Analysis
         public int SelfReturningComponents => Networks.Count(n => n.ReturnsToSameRoom);
         public int UnreachableCorridorCells { get; }
         public int NonConnectingCorridorCells { get; }
-        /// <summary>Every corridor cell lies on a simple corridor route between two different rooms.</summary>
         public bool AllCorridorsConnectDifferentRooms => NonConnectingCorridorCells == 0 && UnattachedComponents == 0;
         public bool OnlyRoomConnections => DeadEndCells == 0 && UnattachedComponents == 0 && CyclicComponents == 0 && SelfReturningComponents == 0;
         public IReadOnlyList<RoomConnection> Connections { get; }
@@ -61,7 +60,6 @@ namespace SealedGod.Wfc.Analysis
         }
     }
 
-    /// <summary>Read-only corridor networks. Turns/junctions are valid when they connect distinct rooms without corridor-only cycles or repeated room contacts.</summary>
     public static class CorridorAnalyzer
     {
         public static bool CanAnalyze(TileSetModel model)
@@ -133,7 +131,6 @@ namespace SealedGod.Wfc.Analysis
                 var network = new CorridorNetwork(cells.Count, internalHalfEdges / 2, contacts); networks.Add(network);
                 if (network.RoomIds.Count < 2 || network.UnknownContacts > 0) unattached++;
                 nonConnecting += CorridorRoutes.CountNonConnecting(cells, contacts, Neighbors, cancellationToken);
-                // Pair metadata describes actual corridor-only routes, not a planned connection graph.
                 for (int i = 0; i < network.RoomIds.Count; i++) for (int j = i + 1; j < network.RoomIds.Count; j++)
                 {
                     int fromRoom = network.RoomIds[i], toRoom = network.RoomIds[j];

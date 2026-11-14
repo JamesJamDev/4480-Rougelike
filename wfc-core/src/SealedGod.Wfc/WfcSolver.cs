@@ -33,7 +33,6 @@ namespace SealedGod.Wfc
         }
     }
 
-    /// <summary>One local WFC candidate per SolveAttempt. No backtracking, retries, map repair or global validator.</summary>
     public sealed class WfcSolver
     {
         public TileRegistry Registry { get; }
@@ -54,9 +53,7 @@ namespace SealedGod.Wfc
             int? outside = settings.BoundaryTileId == null ? (int?)null : Registry.IndexOf(settings.BoundaryTileId);
             int[] ordinary = Enumerable.Range(0, Registry.Count).Where(i => Registry[i].Role == TileRole.Ordinary
                 && (settings.IncludeHazards || !Registry[i].IsHazard)).ToArray();
-            // Special states exist only at their prescribed cells, from the start of the wave.
             var initial = new List<int>(ordinary) { entry, exit };
-            // Construct terminal domains separately: restrictions never have to re-add a removed state.
             var wave = new WaveGrid(settings.Width, settings.Height, Registry.Count, initial);
             int removed = 0;
             for (int y = 0; y < settings.Height; y++)
@@ -116,7 +113,6 @@ namespace SealedGod.Wfc
                 removed += propagated.RemovedCandidates;
                 if (!propagated.Success) return Failure(propagated.FailureReason!);
             }
-            // A successful result is built only after every domain has exactly one state.
             if (Enumerable.Range(0, wave.CellCount).Any(i => wave.At(i).Count != 1))
                 return Failure("Contradiction: incomplete final wave.");
             var map = new DungeonMap(wave.Width, wave.Height, Registry,
@@ -156,7 +152,6 @@ namespace SealedGod.Wfc
         { Seed = seed; Attempts = Array.AsReadOnly(attempts.ToArray()); Map = attempts[attempts.Count - 1].Map; ElapsedMilliseconds = elapsed; }
     }
 
-    /// <summary>Bounded local retry orchestration. Future global acceptance must wrap single SolveAttempt calls separately.</summary>
     public sealed class DungeonGenerator
     {
         private readonly WfcSolver solver;

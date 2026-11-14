@@ -7,7 +7,6 @@ using System.Runtime.Serialization.Json;
 
 namespace SealedGod.Wfc
 {
-    /// <summary>Configuration boundary only; the solver consumes immutable logical definitions.</summary>
     public static class TileSetLoader
     {
         public static TileSetModel LoadRoomConnections()

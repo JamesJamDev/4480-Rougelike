@@ -43,7 +43,6 @@ namespace SealedGod.Wfc
             }
         }
 
-        /// <summary>Auditable rule: adjacent facing openings must be equal (open/open or closed/closed).</summary>
         public static AdjacencyRules MatchOpenings(TileRegistry registry)
         {
             if (registry == null) throw new ArgumentNullException(nameof(registry));
@@ -55,7 +54,6 @@ namespace SealedGod.Wfc
             return new AdjacencyRules(registry, table);
         }
 
-        /// <summary>Optional stricter table. Every tile/direction needs exactly one row and reciprocal support.</summary>
         public static AdjacencyRules FromExplicit(TileRegistry registry, IEnumerable<AdjacencyRow> rows)
         {
             if (registry == null || rows == null) throw new ArgumentNullException(registry == null ? nameof(registry) : nameof(rows));

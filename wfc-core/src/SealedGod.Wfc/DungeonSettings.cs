@@ -15,7 +15,6 @@ namespace SealedGod.Wfc
         public override string ToString() => $"({X},{Y})";
     }
 
-    /// <summary>Intersect every cell in a rectangle with the named domain; never overwrite an earlier restriction.</summary>
     public sealed class PreconstraintRegion
     {
         public string Name { get; }
@@ -41,7 +40,6 @@ namespace SealedGod.Wfc
         public int Width { get; }
         public int Height { get; }
         public uint Seed { get; }
-        /// <summary>Retries AFTER the first attempt. Total attempt budget = MaxRetries + 1.</summary>
         public int MaxRetries { get; }
         public GridPoint Entry { get; }
         public GridPoint Exit { get; }

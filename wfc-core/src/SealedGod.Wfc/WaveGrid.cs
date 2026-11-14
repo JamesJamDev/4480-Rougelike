@@ -56,7 +56,6 @@ namespace SealedGod.Wfc
             if (x < 0 || x >= Width || y < 0 || y >= Height) throw new ArgumentOutOfRangeException("Cell coordinate");
             return y * Width + x;
         }
-        /// <summary>Domain intersection, including on singleton cells. Conflicts produce an empty domain.</summary>
         public int Restrict(int x, int y, IEnumerable<int> allowedCandidates)
         {
             if (allowedCandidates == null) throw new ArgumentNullException(nameof(allowedCandidates));
@@ -81,7 +80,6 @@ namespace SealedGod.Wfc
 
     public static class ConstraintPropagator
     {
-        /// <summary>Queue to a fixed point. changedCells is valid only after restricting an already arc-consistent wave.</summary>
         public static PropagationResult Propagate(WaveGrid grid, AdjacencyRules rules, IEnumerable<GridPoint>? changedCells = null, CancellationToken cancellationToken = default)
         {
             if (grid == null || rules == null) throw new ArgumentNullException();
@@ -97,7 +95,7 @@ namespace SealedGod.Wfc
             {
                 foreach (var point in changedCells)
                 {
-                    _ = grid[point.X, point.Y]; // Validate public coordinates before computing a flat index.
+                    _ = grid[point.X, point.Y];
                     int index = point.Y * grid.Width + point.X;
                     if (!queued[index]) { queue.Enqueue(index); queued[index] = true; }
                 }

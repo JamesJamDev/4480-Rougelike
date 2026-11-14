@@ -5,7 +5,6 @@ using System.Linq;
 
 namespace SealedGod.Wfc
 {
-    /// <summary>Loaded tile data and its audited local rules. Sockets describe geometry, not image pixels.</summary>
     public sealed class TileSetModel
     {
         private readonly string[][]? sockets;
