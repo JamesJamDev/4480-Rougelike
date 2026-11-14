@@ -9,17 +9,42 @@ The first map uses seed `4480`.
 
 Keep **Room connected** selected to require all rooms to be reachable. If no map is found, try another seed.
 
-## Use the WFC core from C#
+## Use the WFC core in Unity
 
-### Import the Unity DLL
+Download both files from GitHub using **Download raw file**. Put them in your Unity project as shown below.
 
-1. Open [`SealedGod.Wfc.dll`](unity/SealedGod.Wfc.dll) on GitHub and select **Download raw file**.
-2. Put it at `Assets/Plugins/SealedGod.Wfc.dll` in your Unity project. Replace any older copy.
-3. If your gameplay `.asmdef` uses **Override References**, add `SealedGod.Wfc.dll` to its precompiled assembly references.
+| File | Unity project path |
+| --- | --- |
+| [`SealedGod.Wfc.dll`](unity/SealedGod.Wfc.dll) | `Assets/Plugins/SealedGod.Wfc.dll` |
+| [`WfcDungeonGenerator.cs`](unity/WfcDungeonGenerator.cs) | `Assets/Scripts/Wfc/WfcDungeonGenerator.cs` |
 
-The DLL targets .NET Standard 2.1, contains the default tile rules, and was
-tested with Unity 6.6 (`6000.6.8f1`). The map generation examples below work
-with the imported DLL.
+Replace any older copy of the DLL. If your level loader uses an `.asmdef`, put
+the script in the same assembly. If that assembly uses **Override References**,
+add the DLL to its precompiled assembly references. The DLL targets .NET Standard
+2.1 and includes the default tile rules. Tested with Unity 6.6 (`6000.6.8f1`).
+
+Add `using SealedGod.Wfc.Integration;` to your level loader. Keep a generator
+instance for the loader and call it from an `async` method on Unity's main thread.
+
+```csharp
+var generator = new WfcDungeonGenerator();
+var settings = generator.CreateSettings(seed: 4480, includeHazards: false);
+var result = await generator.GenerateAsync(settings);
+var map = result.Map;
+if (map == null)
+{
+    UnityEngine.Debug.LogWarning(result.FailureReason);
+    return;
+}
+```
+
+`GenerateAsync` runs `RoomConnected` generation in the background. Build your
+Tilemap from `map` after the `await`, and use `settings.Entry` and `settings.Exit`
+to place the player and exit. The tile-reading examples below use `model`,
+which you can get from `generator.Model` in Unity. To stop generation on unload,
+pass the level's cancellation token and handle `OperationCanceledException`.
+
+## Use the core API directly
 
 For a standalone .NET project, reference
 [`SealedGod.Wfc.csproj`](src/SealedGod.Wfc/SealedGod.Wfc.csproj).
