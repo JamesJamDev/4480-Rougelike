@@ -11,20 +11,25 @@ Keep **Room connected** selected to require all rooms to be reachable. If no map
 
 ## Use the WFC core from C#
 
-The generator is a .NET Standard 2.1 library. Add a project reference to
-[`SealedGod.Wfc.csproj`](src/SealedGod.Wfc/SealedGod.Wfc.csproj) from your .NET project.
-For Unity, build the core and copy the resulting DLL into your Unity project's
-`Assets/Plugins/` folder:
+### Import the Unity DLL
+
+1. Open [`SealedGod.Wfc.dll`](unity/SealedGod.Wfc.dll) on GitHub and select **Download raw file**.
+2. Put it at `Assets/Plugins/SealedGod.Wfc.dll` in your Unity project. Replace any older copy.
+3. If your gameplay `.asmdef` uses **Override References**, add `SealedGod.Wfc.dll` to its precompiled assembly references.
+
+The DLL targets .NET Standard 2.1, contains the default tile rules, and was
+tested with Unity 6.6 (`6000.6.8f1`). The map generation examples below work
+with the imported DLL.
+
+For a standalone .NET project, reference
+[`SealedGod.Wfc.csproj`](src/SealedGod.Wfc/SealedGod.Wfc.csproj).
+To rebuild the DLL after changing the core, run this from `wfc-core/`:
 
 ```powershell
 dotnet build .\src\SealedGod.Wfc\SealedGod.Wfc.csproj -c Release
 ```
 
-Run the command from `wfc-core/`. The DLL is in
-`src/SealedGod.Wfc/bin/Release/netstandard2.1/`. It contains the default tile rules.
-In Unity, reference the DLL from your gameplay assembly if its assembly definition
-uses **Override References**.
-Your game can use the returned grid to render tiles, handle movement, and place game objects.
+The rebuilt DLL is in `src/SealedGod.Wfc/bin/Release/netstandard2.1/`.
 
 ### Generate a map
 
@@ -113,11 +118,21 @@ footprint can include hazard cells, so use `room.Contains(x, y)`,
 `tile.Walkable`, and `tile.Role == TileRole.Ordinary` when selecting a room
 tile for an enemy or item.
 
-### Where to make changes
+### Key functions and source files
 
-| File | Responsibility |
-| --- | --- |
-| [`tiles.milestone2.v3.json`](config/tiles.milestone2.v3.json) and [`TileSetLoader.cs`](src/SealedGod.Wfc/TileSetLoader.cs) | Tile weights, modules, sockets, and movement openings. Use `LoadModel(stream)` to test an edited rule file without rebuilding the embedded profile. |
-| [`WfcSolver.cs`](src/SealedGod.Wfc/WfcSolver.cs) and [`WaveGrid.cs`](src/SealedGod.Wfc/WaveGrid.cs) | Start with a set of possible tiles per cell, choose a cell with the fewest remaining candidates, select a tile by weight, and propagate constraints. An empty candidate set ends the attempt. |
-| [`CourseGenerator.cs`](src/SealedGod.Wfc/CourseGenerator.cs), [`GlobalValidation.cs`](src/SealedGod.Wfc/GlobalValidation.cs), and [`CorridorAnalysis.cs`](src/SealedGod.Wfc/CorridorAnalysis.cs) | Retry failed attempts, check reachability and path length, and validate room-to-room corridors. |
-| [`MapSession.cs`](src/SealedGod.Viewer/MapSession.cs) and [`MapRenderer.cs`](src/SealedGod.Viewer/MapRenderer.cs) | Example consumer for path overlays, sprite mapping, and PNG/JSON export. Use the core project for your own renderer and game rules. |
+| Function | Source | When to use it |
+| --- | --- | --- |
+| `TileSetLoader.LoadRoomConnections()` and `LoadModel(stream)` | [`TileSetLoader.cs`](src/SealedGod.Wfc/TileSetLoader.cs) | Load the embedded rules or test an edited rule file. Use the same model for generation, rendering, and movement. |
+| `CourseGenerator.Generate()` | [`CourseGenerator.cs`](src/SealedGod.Wfc/CourseGenerator.cs) | Generate a playable map with `RoomConnected`. Check `result.Map` before building the scene. |
+| `DungeonMap[x, y]`, `GetTileIndex()`, and `TileSetModel.Module()` | [`DungeonMap.cs`](src/SealedGod.Wfc/DungeonMap.cs), [`TileSetModel.cs`](src/SealedGod.Wfc/TileSetModel.cs) | Read the cell, look up its module, and pick the sprite. Tile properties are in [`Tiles.cs`](src/SealedGod.Wfc/Tiles.cs). |
+| `AdjacencyRules.CanTraverse()` | [`AdjacencyRules.cs`](src/SealedGod.Wfc/AdjacencyRules.cs) | Check whether a player or enemy can cross a shared tile edge. |
+| `RoomAnalyzer.Find()` | [`RoomAnalysis.cs`](src/SealedGod.Wfc/RoomAnalysis.cs) | Find room footprints for gameplay and object placement. |
+| `GlobalMapValidator.Evaluate()` and `CorridorAnalyzer.Analyze()` | [`GlobalValidation.cs`](src/SealedGod.Wfc/GlobalValidation.cs), [`CorridorAnalysis.cs`](src/SealedGod.Wfc/CorridorAnalysis.cs) | Inspect reachability, path length, and corridors when debugging a map. |
+
+Edit [`tiles.milestone2.v3.json`](config/tiles.milestone2.v3.json) to change tile
+weights, modules, sockets, or movement openings. [`WfcSolver.SolveAttempt()`](src/SealedGod.Wfc/WfcSolver.cs)
+collapses and propagates local tile constraints for a single attempt. The gameplay
+entry point is `CourseGenerator.Generate()`, which also applies the global checks.
+[`MapSession.cs`](src/SealedGod.Viewer/MapSession.cs) and
+[`MapRenderer.cs`](src/SealedGod.Viewer/MapRenderer.cs) show how the Windows viewer
+uses the core for sprite mapping, path overlays, and PNG/JSON export.
