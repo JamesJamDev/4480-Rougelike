@@ -1,6 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework></PropertyGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="../../config/tiles.proposed.json" Link="tiles.proposed.json" />
-  </ItemGroup>
-</Project>
