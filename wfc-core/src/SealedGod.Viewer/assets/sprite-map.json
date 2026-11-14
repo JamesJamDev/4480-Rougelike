@@ -1,0 +1,15 @@
+{
+  "spriteSize": 16,
+  "sheetWidth": 256,
+  "sheetHeight": 32,
+  "wall": [[4, 0], [4, 1]],
+  "corridor": [[10, 0], [10, 1]],
+  "corridorBorders": {
+    "horizontal": [9, 1],
+    "vertical": [10, 0]
+  },
+  "floor": [[6, 0], [7, 0], [6, 1], [7, 1]],
+  "lava": [[14, 0], [15, 1]],
+  "void": [[12, 0], [13, 1]],
+  "fullFloorIds": ["room_floor"]
+}
