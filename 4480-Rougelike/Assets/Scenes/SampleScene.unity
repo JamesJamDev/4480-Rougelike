@@ -816,8 +816,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d21e7a8702d8e84e9726ff8f7a9c9d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DungeonLoader
-  seed: 44802
-  includeHazards: 0
+  seed: 4480
+  includeHazards: 1
   tilemap: {fileID: 1442981476}
   player: {fileID: 2074473698}
   exitMarker: {fileID: 1533126122}

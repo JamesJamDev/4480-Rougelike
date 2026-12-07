@@ -15,7 +15,7 @@ MonoBehaviour:
   m_TextureSources:
   - m_Texture: {fileID: 2800000, guid: f72459d8ca2827a40be186b596eb5612, type: 3}
     m_TileTemplate: {fileID: 0}
-  m_CreateAtlas: 1
+  m_CreateAtlas: 0
   m_ScriptablePacker: {fileID: 0}
   m_CellLayout: 0
   m_HexagonLayout: 0
