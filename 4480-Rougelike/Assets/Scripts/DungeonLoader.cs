@@ -22,7 +22,8 @@ public class DungeonLoader : MonoBehaviour
     [SerializeField] TileBase floorTile;
     [SerializeField] TileBase wallTile;
     [SerializeField] TileBase corridorTile;
-    [SerializeField] TileBase hazardTile;
+    [SerializeField] TileBase lavaTile;
+    [SerializeField] TileBase voidTile;
 
     WfcDungeonGenerator generator;
     CancellationTokenSource cts;
@@ -76,8 +77,10 @@ public class DungeonLoader : MonoBehaviour
             if (seen.Add($"{tile.Id} | {module} | {tile.VisualCategory}"))
                 Debug.Log($"Tile: {tile.Id} | module: {module} | visual: {tile.VisualCategory} | walkable: {tile.Walkable}");
 
-            tilemap.SetTile(new Vector3Int(x, -y, 0), PickTile(tile.Walkable, module));
+            var pos = new Vector3Int(x, -y, 0);
+            tilemap.SetTile(pos, PickTile(tile.VisualCategory));
         }
+        
 
         // Same Y flip as the tiles (grid y goes south, Unity y goes up).
         // Add 0.5 to land in the middle of the cell.
@@ -85,11 +88,16 @@ public class DungeonLoader : MonoBehaviour
         if (exitMarker) exitMarker.position = CellCenter(settings.Exit.X, settings.Exit.Y);
     }
 
-    TileBase PickTile(bool walkable, string module)
+    TileBase PickTile(string visual)
     {
-        if (module == "corridor") return corridorTile;
-        if (!walkable) return wallTile;   // refine with tile.VisualCategory for lava/void
-        return floorTile;
+        switch (visual)
+        {
+            case "WoodFloor":    return floorTile;
+            case "WoodCorridor": return corridorTile;
+            case "Lava":         return lavaTile;
+            case "Void":         return voidTile;
+            default:             return wallTile;   // "StoneWall"
+        }
     }
 
     Vector3 CellCenter(int x, int y) =>
