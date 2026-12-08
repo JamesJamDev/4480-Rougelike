@@ -15,6 +15,7 @@ public class DungeonLoader : MonoBehaviour
 
     [Header("Scene")]
     [SerializeField] Tilemap tilemap;
+    [SerializeField] Tilemap collisionTilemap;
     [SerializeField] Transform player;
     [SerializeField] Transform exitMarker;
 
@@ -24,9 +25,14 @@ public class DungeonLoader : MonoBehaviour
     [SerializeField] TileBase corridorTile;
     [SerializeField] TileBase lavaTile;
     [SerializeField] TileBase voidTile;
+    [SerializeField] Texture2D dungeonSpriteSheet;
 
     WfcDungeonGenerator generator;
     CancellationTokenSource cts;
+    Tile collisionTile;
+    Tile solidWallTile;
+    Tile lavaVisualTile;
+    Tile voidVisualTile;
 
     async void Start()
     {
@@ -62,10 +68,29 @@ public class DungeonLoader : MonoBehaviour
         Build(map, settings);
     }
 
+
     void Build(DungeonMap map, DungeonSettings settings)
     {
         var model = generator.Model;
+
+        if(dungeonSpriteSheet == null)
+        {
+            Debug.LogError("Dungeon spritesheet is not assigned.");
+            return;
+        }
+
+        PrepareVisualTiles();
+
         tilemap.ClearAllTiles();
+        collisionTilemap.ClearAllTiles();
+
+        // Create an invisible collision tile.
+        if (collisionTile == null)
+        {
+            collisionTile = ScriptableObject.CreateInstance<Tile>();
+            collisionTile.colliderType = Tile.ColliderType.Grid;
+        }
+
         var seen = new HashSet<string>();
 
         for (int y = 0; y < map.Height; y++)
@@ -74,31 +99,114 @@ public class DungeonLoader : MonoBehaviour
             var tile = map[x, y];
             string module = model.Module(map.GetTileIndex(x, y));
 
+            Vector3Int position = new Vector3Int(x, -y, 0);
+
             if (seen.Add($"{tile.Id} | {module} | {tile.VisualCategory}"))
                 Debug.Log($"Tile: {tile.Id} | module: {module} | visual: {tile.VisualCategory} | walkable: {tile.Walkable}");
 
-            var pos = new Vector3Int(x, -y, 0);
-            tilemap.SetTile(pos, PickTile(tile.VisualCategory));
+            // Render the visual tile.
+            tilemap.SetTile(position, PickTile(tile, module));
+
+            // Block movement through non-walkable cells.
+            if (!tile.Walkable)
+            {
+                collisionTilemap.SetTile(position, collisionTile);
+            }
         }
-        
 
-        // Same Y flip as the tiles (grid y goes south, Unity y goes up).
-        // Add 0.5 to land in the middle of the cell.
-        if (player) player.position = CellCenter(settings.Entry.X, settings.Entry.Y);
-        if (exitMarker) exitMarker.position = CellCenter(settings.Exit.X, settings.Exit.Y);
-    }
-
-    TileBase PickTile(string visual)
-    {
-        switch (visual)
+        // Prevent the player from leaving the dungeon.
+        for (int x = -1; x <= map.Width; x++)
         {
-            case "WoodFloor":    return floorTile;
-            case "WoodCorridor": return corridorTile;
-            case "Lava":         return lavaTile;
-            case "Void":         return voidTile;
-            default:             return wallTile;   // "StoneWall"
+            collisionTilemap.SetTile(
+                new Vector3Int(x, 1, 0), collisionTile);
+
+            collisionTilemap.SetTile(
+                new Vector3Int(x, -map.Height, 0), collisionTile);
+        }
+
+        for (int y = 0; y < map.Height; y++)
+        {
+            collisionTilemap.SetTile(
+                new Vector3Int(-1, -y, 0), collisionTile);
+
+            collisionTilemap.SetTile(
+                new Vector3Int(map.Width, -y, 0), collisionTile);
+        }
+
+        // Update the physical colliders immediately.
+        collisionTilemap.GetComponent<TilemapCollider2D>()
+            .ProcessTilemapChanges();
+
+        if (player)
+            player.position = CellCenter(settings.Entry.X, settings.Entry.Y);
+
+        if (exitMarker)
+            exitMarker.position = CellCenter(settings.Exit.X, settings.Exit.Y);
+    }
+    
+    void PrepareVisualTiles()
+    {
+        if (solidWallTile != null)
+            return;
+
+        solidWallTile = CreateVisualTile(
+            new Rect(0, 8, 16, 16), 16f);
+
+        lavaVisualTile = CreateVisualTile(
+            new Rect(224, 0, 32, 32), 32f);
+
+        voidVisualTile = CreateVisualTile(
+            new Rect(192, 0, 32, 32), 32f);
+    }
+
+    Tile CreateVisualTile(Rect rect, float pixelsPerUnit)
+    {
+        Tile tile = ScriptableObject.CreateInstance<Tile>();
+
+        tile.sprite = Sprite.Create(
+            dungeonSpriteSheet,
+            rect,
+            new Vector2(0.5f, 0.5f),
+            pixelsPerUnit
+        );
+
+        tile.colliderType = Tile.ColliderType.None;
+
+        return tile;
+    }
+
+
+
+    
+    TileBase PickTile(TileDefinition tile, string module)
+    {
+        switch (tile.VisualCategory)
+        {
+            case "Lava":
+                return lavaTile != null ? lavaTile : lavaVisualTile;
+
+            case "Void":
+                return voidTile != null ? voidTile : voidVisualTile;
+
+            case "StoneWall":
+                return solidWallTile;
+
+            case "WoodCorridor":
+                return corridorTile;
+
+            case "WoodFloor":
+                return floorTile;
+
+            default:
+                if (module == "corridor")
+                    return corridorTile;
+
+                return tile.Walkable
+                    ? floorTile
+                    : solidWallTile;
         }
     }
+
 
     Vector3 CellCenter(int x, int y) =>
         tilemap.GetCellCenterWorld(new Vector3Int(x, -y, 0));
